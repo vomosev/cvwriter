@@ -1,4 +1,4 @@
-# CV Writer
+# CV Writer 
 
 CV Writer is a mobile-first application for creating, importing, editing, versioning, previewing, and exporting standards-based CVs.
 
