@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="brand-mark-title">
+  <title id="brand-mark-title">CV Writer document mark</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M12 4.5h16l8 8v31H12z"/>
+    <path d="M28 4.5v8h8"/>
+    <path d="M18 21h12"/>
+    <path d="M18 27h12"/>
+    <path d="M18 33h7"/>
+    <path d="m28.5 35 2.5 2.5 5-6"/>
+  </g>
+</svg>

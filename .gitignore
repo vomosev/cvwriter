@@ -1,0 +1,76 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Production bundles
+dist/
+build/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Environment files (retain the documented example)
+.env
+.env.*
+!.env.example
+
+# Logs and process files
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.pid.lock
+pids/
+
+# Temporary and cache files
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+
+# Runtime uploads and generated exports
+uploads/
+server/uploads/
+exports/
+server/exports/
+
+# Local TLS certificates and private keys
+certs/
+tls/
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# Editor and IDE metadata
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*~
+.history/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+
+# Next.js and TypeScript generated files
+next-env.d.ts
+*.tsbuildinfo
+
+# Vitest cache
+.vitest/
+ рассказ
