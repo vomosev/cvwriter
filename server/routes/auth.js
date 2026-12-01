@@ -1,7 +1,7 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const AuthController = require('../controllers/authController');
-const { loadSession, requireCsrf } = require('../middleware/auth');
+const { loadSession, loadOptionalSession, requireCsrf } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -33,7 +33,7 @@ const signupLimiter = rateLimit({
   }
 });
 
-router.get('/session', loadSession, AuthController.getSession);
+router.get('/session', loadOptionalSession, AuthController.getSession);
 router.post('/signup', signupLimiter, loadSession, requireCsrf, AuthController.signup);
 router.post('/login', loginLimiter, loadSession, requireCsrf, AuthController.login);
 router.post('/logout', loadSession, requireCsrf, AuthController.logout);
