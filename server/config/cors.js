@@ -17,9 +17,7 @@ function isAllowedArxOrigin(origin) {
       url.protocol === 'https:' &&
       url.username === '' &&
       url.password === '' &&
-      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.arx-app\.com$/i.test(
-        url.hostname
-      ) &&
+      url.hostname === 'cvwriter.arx-app.com' &&
       url.pathname === '/' &&
       url.search === '' &&
       url.hash === ''
