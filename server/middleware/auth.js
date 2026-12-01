@@ -115,6 +115,52 @@ async function ensureLoadedSession(req, res) {
   attachIdentity(req, resolved);
 }
 
+async function clearRequestSession(req, res) {
+  if (typeof SessionService.clearSessionCookie === 'function') {
+    await SessionService.clearSessionCookie(res);
+  } else {
+    res.clearCookie('cv_session', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/'
+    });
+  }
+
+  if (req.cookies) {
+    delete req.cookies.cv_session;
+  }
+
+  if (req.signedCookies) {
+    delete req.signedCookies.cv_session;
+  }
+
+  delete req.session;
+  delete req.user;
+  delete req.identity;
+}
+
+async function loadOptionalSession(req, res, next) {
+  try {
+    await ensureLoadedSession(req, res);
+    next();
+  } catch (error) {
+    const status = error && (error.statusCode || error.status);
+
+    if (status !== 401) {
+      next(error);
+      return;
+    }
+
+    try {
+      await clearRequestSession(req, res);
+      next();
+    } catch (clearError) {
+      next(clearError);
+    }
+  }
+}
+
 async function loadSession(req, res, next) {
   try {
     await ensureLoadedSession(req, res);
@@ -202,6 +248,7 @@ async function requireCsrf(req, res, next) {
 }
 
 module.exports = {
+  loadOptionalSession,
   loadSession,
   requireAuthenticated,
   requireCsrf
