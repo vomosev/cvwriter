@@ -403,6 +403,28 @@ function clearSessionCookie(response) {
   response.clearCookie(COOKIE_NAME, cookieOptions());
 }
 
+async function ensureSession(request, response) {
+  const token = getTokenFromRequest(request);
+
+  if (token) {
+    const session = await loadSession(token);
+
+    if (session) {
+      return {
+        session,
+        token,
+        expiresAt: session.expiresAt,
+      };
+    }
+
+    clearSessionCookie(response);
+  }
+
+  const created = await createGuestSession();
+  setSessionCookie(response, created.token, created.expiresAt);
+  return created;
+}
+
 module.exports = {
   COOKIE_NAME,
   GUEST_SESSION_TTL_MS,
@@ -413,6 +435,7 @@ module.exports = {
   loadSession,
   findByToken: loadSession,
   getByToken: loadSession,
+  ensureSession,
   rotateSession,
   attachAccount,
   destroySession,
