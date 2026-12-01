@@ -93,15 +93,16 @@ export default function AuthForm({
     if (!values.password) {
       errors.password = 'Enter your password.';
     } else if (isSignup) {
-      if (values.password.length < 10) {
-        errors.password = 'Use at least 10 characters.';
+      if (values.password.length < 12) {
+        errors.password = 'Use at least 12 characters.';
       } else if (
         !/[a-z]/.test(values.password) ||
         !/[A-Z]/.test(values.password) ||
-        !/[0-9]/.test(values.password)
+        !/[0-9]/.test(values.password) ||
+        !/[^A-Za-z0-9]/.test(values.password)
       ) {
         errors.password =
-          'Include an uppercase letter, a lowercase letter, and a number.';
+          'Include an uppercase letter, a lowercase letter, a number, and a symbol.';
       }
     }
 
@@ -289,7 +290,7 @@ export default function AuthForm({
           </div>
           <p id={`${passwordId}-hint`} className="field-hint">
             {isSignup
-              ? 'Use at least 10 characters with uppercase, lowercase, and a number.'
+              ? 'Use at least 12 characters with uppercase, lowercase, a number, and a symbol.'
               : 'Passwords are case-sensitive.'}
           </p>
           {fieldErrors.password ? (
