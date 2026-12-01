@@ -208,7 +208,7 @@ export default function ImportPanel({
 
     try {
       const formData = new FormData();
-      formData.append('document', file);
+      formData.append('file', file);
 
       const response = await apiRequest('/api/documents/import', {
         method: 'POST',
@@ -352,7 +352,7 @@ export default function ImportPanel({
               ref={inputRef}
               className="visually-hidden"
               type="file"
-              name="document"
+              name="file"
               accept={ACCEPT_ATTRIBUTE}
               onChange={handleInputChange}
               aria-describedby="import-file-guidance"
