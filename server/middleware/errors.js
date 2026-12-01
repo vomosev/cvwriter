@@ -39,13 +39,18 @@ const UNSUPPORTED_DOCUMENT_CODES = new Set([
 
 const DATABASE_CODES = new Set([
   'ECONNREFUSED',
+  'ECONNRESET',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ETIMEDOUT',
   'ER_ACCESS_DENIED_ERROR',
   'ER_BAD_DB_ERROR',
   'ER_CON_COUNT_ERROR',
   'ER_LOCK_DEADLOCK',
   'ER_LOCK_WAIT_TIMEOUT',
   'PROTOCOL_CONNECTION_LOST',
-  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR'
+  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
+  'PROTOCOL_SEQUENCE_TIMEOUT'
 ]);
 
 function normalizeCode(value, fallback) {
@@ -193,6 +198,14 @@ function classifyError(error) {
     };
   }
 
+  if (isDatabaseError(error)) {
+    return {
+      status: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'The service is temporarily unable to access its data store.'
+    };
+  }
+
   if (
     name === 'ValidationError' ||
     VALIDATION_CODES.has(code) ||
@@ -284,14 +297,6 @@ function classifyError(error) {
         error && typeof error.message === 'string' && error.message.trim()
           ? error.message.trim()
           : 'The request could not be processed.'
-    };
-  }
-
-  if (isDatabaseError(error)) {
-    return {
-      status: 503,
-      code: 'DATABASE_UNAVAILABLE',
-      message: 'The service is temporarily unable to access its data store.'
     };
   }
 
