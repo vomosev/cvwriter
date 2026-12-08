@@ -8,6 +8,7 @@ const AUTHENTICATION_CODES = new Set([
   'INVALID_CREDENTIALS',
   'INVALID_SESSION',
   'SESSION_EXPIRED',
+  'SESSION_REQUIRED',
   'UNAUTHENTICATED'
 ]);
 
@@ -235,7 +236,12 @@ function classifyError(error) {
       message:
         code === 'INVALID_CREDENTIALS'
           ? 'The email address or password is incorrect.'
-          : 'Authentication is required to perform this action.'
+          : code === 'SESSION_REQUIRED' &&
+              error &&
+              typeof error.message === 'string' &&
+              error.message.trim()
+            ? error.message.trim()
+            : 'Authentication is required to perform this action.'
     };
   }
 
