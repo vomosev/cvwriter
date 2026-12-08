@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'cvwriter',
+      name: 'backend-cvwriter',
       cwd: '/home/arx-app/backends/cvwriter',
       script: 'server/index.js',
       env: {
