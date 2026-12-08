@@ -12,10 +12,10 @@ const { pool, checkDatabaseConnection } = require('./config/db');
 const isProduction = process.env.NODE_ENV === 'production';
 
 function validatePort() {
-  const rawPort = process.env.PORT || '4120';
+  const rawPort = process.env.PORT;
   const port = Number(rawPort);
 
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  if (!rawPort || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535.');
   }
 
@@ -65,21 +65,24 @@ function readTlsOptions() {
 
 async function verifyDatabaseIfConfigured() {
   const requiredVariables = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
-  const missingVariables = requiredVariables.filter(
-    (name) => !process.env[name]
+  const configuredVariables = requiredVariables.filter(
+    (name) => Boolean(process.env[name])
   );
 
-  if (missingVariables.length > 0) {
-    if (isProduction) {
-      throw new Error(
-        `Missing required database configuration: ${missingVariables.join(', ')}.`
-      );
-    }
-
+  if (configuredVariables.length === 0) {
     console.warn(
-      `Database connection check skipped; missing: ${missingVariables.join(', ')}.`
+      'Database connection check skipped; no database configuration was provided.'
     );
     return;
+  }
+
+  if (configuredVariables.length < requiredVariables.length) {
+    const missingVariables = requiredVariables.filter(
+      (name) => !process.env[name]
+    );
+    throw new Error(
+      `Incomplete database configuration; missing: ${missingVariables.join(', ')}.`
+    );
   }
 
   await checkDatabaseConnection();

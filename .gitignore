@@ -74,3 +74,7 @@ next-env.d.ts
 # Vitest cache
 .vitest/
  рассказ
+
+# Added by install_backend.js — the deploy writes real secrets into .env
+.env.local
+node_modules
