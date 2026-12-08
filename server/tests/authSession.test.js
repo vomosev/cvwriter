@@ -45,6 +45,7 @@ describe('GET /api/auth/session', () => {
       .expect(200);
 
     expect(sessionBody(response).authenticated).toBe(false);
+    expect(sessionBody(response).user).toBeNull();
     expect(csrfToken(response)).toEqual(expect.any(String));
     expect(csrfToken(response).length).toBeGreaterThan(0);
     expect(activeSessionCookie(response)).toEqual(expect.any(String));
