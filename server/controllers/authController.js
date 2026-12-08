@@ -34,23 +34,51 @@ function unwrapSession(result, request) {
 
 function csrfFromResult(result, session) {
   return (
-    accountValue(result, 'csrfToken', 'csrf_token', 'rawCsrfToken') ||
+    accountValue(
+      result,
+      'csrfToken',
+      'csrf_token',
+      'rawCsrfToken',
+      'raw_csrf_token'
+    ) ||
     sessionCsrfToken(session) ||
     null
   );
 }
 
-async function ensureSession(req, res) {
-  if (typeof SessionService.ensureSession === 'function') {
-    return SessionService.ensureSession(req, res);
+function safeUser(value) {
+  if (!value || typeof value !== 'object') {
+    return null;
   }
 
+  const user = {};
+  const id = accountValue(value, 'id', 'accountId', 'account_id');
+  const email = accountValue(value, 'email');
+  const displayName = accountValue(
+    value,
+    'displayName',
+    'display_name',
+    'name'
+  );
+
+  if (id !== null) {
+    user.id = id;
+  }
+
+  if (email !== null) {
+    user.email = email;
+  }
+
+  if (displayName !== null) {
+    user.displayName = displayName;
+  }
+
+  return Object.keys(user).length > 0 ? user : null;
+}
+
+async function ensureSession(req, res) {
   if (typeof SessionService.getOrCreateSession === 'function') {
     return SessionService.getOrCreateSession(req, res);
-  }
-
-  if (req.session) {
-    return req.session;
   }
 
   if (typeof SessionService.createGuestSession === 'function') {
@@ -64,9 +92,40 @@ async function session(req, res, next) {
   try {
     const result = await ensureSession(req, res);
     const currentSession = unwrapSession(result, req);
+    const user = safeUser(
+      accountValue(result, 'user', 'account') ||
+      accountValue(currentSession, 'user', 'account') ||
+      req.user
+    );
+    const authenticatedValue =
+      accountValue(result, 'authenticated', 'isAuthenticated') ||
+      accountValue(currentSession, 'authenticated', 'isAuthenticated');
+    const authenticated =
+      authenticatedValue !== null
+        ? Boolean(authenticatedValue)
+        : Boolean(
+            user ||
+            accountValue(
+              currentSession,
+              'accountId',
+              'account_id',
+              'userId',
+              'user_id'
+            )
+          );
+    const csrfToken = csrfFromResult(result, currentSession);
+
+    if (
+      typeof csrfToken !== 'string' ||
+      csrfToken.trim().length === 0
+    ) {
+      throw new Error('Session bootstrap did not provide a CSRF token.');
+    }
 
     return res.status(200).json({
-      csrfToken: csrfFromResult(result, currentSession)
+      authenticated,
+      user: authenticated ? user : null,
+      csrfToken
     });
   } catch (error) {
     return next(error);
