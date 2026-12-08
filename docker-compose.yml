@@ -1,0 +1,108 @@
+# Local development stack.
+#
+# The API intentionally uses HTTP here by setting SSL_ENABLED=false so it can
+# run without locally mounted certificates. Production deployments must set
+# SSL_ENABLED=true, provide SSL_CERT_PATH and SSL_KEY_PATH, mount the relevant
+# certificate files, and expose the API exclusively over HTTPS.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-cvwriter}
+      MYSQL_USER: ${DB_USER:-cvwriter}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-cvwriter-local-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cvwriter-local-root-password}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - cvwriter_mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - cvwriter
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: "4120"
+      SSL_ENABLED: "false"
+      DB_HOST: mysql
+      DB_USER: ${DB_USER:-cvwriter}
+      DB_PASSWORD: ${DB_PASSWORD:-cvwriter-local-password}
+      DB_NAME: ${DB_NAME:-cvwriter}
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4120
+    ports:
+      - "4120:4120"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4120/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - cvwriter
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4120
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4120
+    ports:
+      - "8080:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - cvwriter
+
+volumes:
+  cvwriter_mysql_data:
+
+networks:
+  cvwriter:
+    driver: bridge

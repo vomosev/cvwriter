@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NODE_ENV: test
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4120
+      PORT: "4120"
+      SSL_ENABLED: "false"
+      DB_HOST: 127.0.0.1
+      DB_USER: cvwriter_test
+      DB_PASSWORD: cvwriter_test_password
+      DB_NAME: cvwriter_test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npx vitest run
+
+      - name: Build application
+        run: npm run build
