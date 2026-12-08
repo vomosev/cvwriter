@@ -29,7 +29,7 @@ function validateExportFormat(req, res, next) {
 }
 
 router.post(
-  '/cvs/:id/exports',
+  '/:id/exports',
   loadSession,
   requireCsrf,
   validateExportFormat,
